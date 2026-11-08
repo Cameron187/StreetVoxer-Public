@@ -1,7 +1,7 @@
 {
   "name": "StreetVoxer agent API",
   "description": "The documented window.debug surface of https://www.streetvoxer.net/. Load the page in a WebGPU browser and call these from page JavaScript; window.debug.api.list() is the live, complete list. Agents with NO browser can still hand a user a game: see scenarioLinks, or call the MCP server (see mcp).",
-  "agentApiVersion": 68,
+  "agentApiVersion": 70,
   "generatedBy": "tools/make-agent-manifest.mjs from src/agentApi.js — do not edit by hand",
   "docs": {
     "llms": "https://www.streetvoxer.net/llms.txt",
@@ -959,9 +959,10 @@
         "getInventory",
         "takeItem",
         "hasItem",
-        "clearInventory"
+        "clearInventory",
+        "clearPackSave"
       ],
-      "doc": "getInventory() -> [{key, name, sub, kind, icon, qty, addedMs}] — carried items, stacked by key. giveItem({key,name,sub,icon,kind,qty}) / takeItem(key, qty) -> {ok, qty, items} / hasItem(key, qty) / clearInventory(). Not saved across reloads."
+      "doc": "getInventory() -> [{key, name, sub, kind, icon, qty, addedMs}] — carried items, stacked by key. giveItem({key,name,sub,icon,kind,qty}) / takeItem(key, qty) -> {ok, qty, items} / hasItem(key, qty) / clearInventory(). Saved across reloads except quest items; a saved pack (even empty) replaces the starting kit. getPackSave() -> {exists, restoredFromSave, rows, magazines, writes} / clearPackSave() - the next load starts with the starting kit."
     },
     {
       "names": [
@@ -1165,7 +1166,7 @@
       "names": [
         "getTurretAim"
       ],
-      "doc": "getTurretAim() -> {exists, active, gunType, yawDeg, elevDeg, minPitchDeg, minPitchRearDeg, maxPitchDeg} — the turret barrel relative to the chassis; yawDeg > 0 is left, 180 is straight back. The turret aims at the reticle target: without pointer lock call setAimScreenUV(0.5, 0.5) so that is screen centre."
+      "doc": "getTurretAim() -> {exists, active, gunType, yawDeg, elevDeg, minPitchDeg, minPitchRearDeg, maxPitchDeg, magazine, reservoir, reloading} — the turret barrel relative to the chassis, and the vehicle's own rounds (a new vehicle holds one magazine plus 4 more; they stay with it when parked); yawDeg > 0 is left, 180 is straight back. The turret aims at the reticle target: without pointer lock call setAimScreenUV(0.5, 0.5) so that is screen centre."
     },
     {
       "names": [
