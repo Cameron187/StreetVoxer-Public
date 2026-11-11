@@ -1,7 +1,7 @@
 {
   "name": "StreetVoxer agent API",
   "description": "The documented window.debug surface of https://www.streetvoxer.net/. Load the page in a WebGPU browser and call these from page JavaScript; window.debug.api.list() is the live, complete list. Agents with NO browser can still hand a user a game: see scenarioLinks, or call the MCP server (see mcp).",
-  "agentApiVersion": 70,
+  "agentApiVersion": 74,
   "generatedBy": "tools/make-agent-manifest.mjs from src/agentApi.js — do not edit by hand",
   "docs": {
     "llms": "https://www.streetvoxer.net/llms.txt",
@@ -1164,9 +1164,34 @@
     },
     {
       "names": [
+        "getTerrainGapProbe"
+      ],
+      "doc": "getTerrainGapProbe() -> {gap, gapByZoom, falseCullQuadrants, falseCullChunks, drawnQuadrants, readyChunks, guardDeg, releaseMs} — terrain holes on the last frame: quadrants that should draw but have no mesh, and quadrants or chunks culled although inside the true frustum."
+    },
+    {
+      "names": [
+        "measureRotationGaps"
+      ],
+      "doc": "measureRotationGaps({mode, degPerSec, stepDeg, holdMs, durationMs, pitchDeg, freezeAtGap}) -> Promise<{frames, gapFrames, worstGap, worstGapByZoom, falseCullFrames, frozen}> — turn the free camera and probe terrain gaps every frame; freezeAtGap pauses tile processing on a gap so it stays on screen (resume with setLODPaused(false))."
+    },
+    {
+      "names": [
         "getTurretAim"
       ],
       "doc": "getTurretAim() -> {exists, active, gunType, yawDeg, elevDeg, minPitchDeg, minPitchRearDeg, maxPitchDeg, magazine, reservoir, reloading} — the turret barrel relative to the chassis, and the vehicle's own rounds (a new vehicle holds one magazine plus 4 more; they stay with it when parked); yawDeg > 0 is left, 180 is straight back. The turret aims at the reticle target: without pointer lock call setAimScreenUV(0.5, 0.5) so that is screen centre."
+    },
+    {
+      "names": [
+        "getCraftHealth",
+        "damageCraft"
+      ],
+      "doc": "getCraftHealth() -> {exists, specId, healthBars, maxBars, fraction, disabled, lastDamage} — the live craft's health in person-bars (a gun hit removes its damagePerHitFraction); disabled = empty, the engine is cut; damage while disabled fills overkillBars and at overkillLimitBars (25% of max) the craft WRECKS. setCraftHealth(fraction) / damageCraft(bars, source) — test setup."
+    },
+    {
+      "names": [
+        "wreckCraft"
+      ],
+      "doc": "wreckCraft() -> {ok, specId, parts, reason?} — turn the live craft into debris: one body per voxel part (chassis, wheels, turret, rotors), flung out with the craft's motion; the occupant is thrown clear. getCraftWreckStats() -> {live, wrecks, pieces, noSlot, expired, last}."
     },
     {
       "names": [
