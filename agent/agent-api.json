@@ -1,7 +1,7 @@
 {
   "name": "StreetVoxer agent API",
   "description": "The documented window.debug surface of https://www.streetvoxer.net/. Load the page in a WebGPU browser and call these from page JavaScript; window.debug.api.list() is the live, complete list. Agents with NO browser can still hand a user a game: see scenarioLinks, or call the MCP server (see mcp).",
-  "agentApiVersion": 74,
+  "agentApiVersion": 77,
   "generatedBy": "tools/make-agent-manifest.mjs from src/agentApi.js — do not edit by hand",
   "docs": {
     "llms": "https://www.streetvoxer.net/llms.txt",
@@ -1369,7 +1369,7 @@
       "names": [
         "defineQuest"
       ],
-      "doc": "defineQuest({id, name?, scope?, reward?:{cents}, steps:[{verb, selector?, text?, short?, area?, at?, spawnParked?, arrivalMeters?, pin?, grants?, consumes?, physicalDeliveryOnly?, npcOnly?, applicable?}]}) -> {ok, id, name, scope, steps, warnings?} | {ok:false, reason} — register a quest for this session, then startQuest(id). Verbs: moved, looked, reached, drivenTo, taken, interacted, edited, occupied, defeated, pointerLocked, firstPerson. Selectors: none, atGeo (at:{lat, lon, radiusMeters, name?}; radius required), osmArea (area:{bucket?, tag?, value?, id?}), spawnedVehicle (spawnParked:{specId}), nearestVehicle, nearestErrand, nearestPOI, questGiver, anyEdit, tutorialGuide. reached and drivenTo need a selector that names a place. Unknown fields are refused with the list of known ones. {target} in text is replaced with the target's name. Not saved across reloads."
+      "doc": "defineQuest({id, name?, scope?, reward?:{cents}, steps:[{verb, selector?, text?, short?, area?, at?, spawnParked?, arrivalMeters?, pin?, grants?, consumes?, physicalDeliveryOnly?, npcOnly?, applicable?}]}) -> {ok, id, name, scope, steps, warnings?} | {ok:false, reason} — register a quest for this session, then startQuest(id). Verbs: moved, looked, reached, drivenTo, taken, interacted, edited, occupied, defeated, pointerLocked, firstPerson. Selectors: none, atGeo (at:{lat, lon, radiusMeters, name?}; radius required), osmArea (area:{bucket?, tag?, value?, id?}), spawnedVehicle (spawnParked:{specId}), nearestVehicle, nearestErrand, questGiver, anyEdit. reached and drivenTo need a selector that names a place. Unknown fields are refused with the list of known ones. {target} in text is replaced with the target's name. Not saved across reloads."
     },
     {
       "names": [
@@ -1451,12 +1451,6 @@
     },
     {
       "names": [
-        "getBountyOffer"
-      ],
-      "doc": "getBountyOffer() -> {questId, name, compass, distanceMeters, rewardCents} | null — the bounty job on offer."
-    },
-    {
-      "names": [
         "getTerritoryState"
       ],
       "doc": "getTerritoryState() -> {active, cell, owner, point:{lat, lon, elevMeters, settled, water, owner, towards, progress, contested, present}, holdSeconds, timing, liveCells, ownedCells, settledPoints, waterCells, hostileSeeded} — territory control: the current z16 cell and its control point A (settled = placed on dry ground and saved; water = the cell has no point; hostileSeeded = the first capture has turned a neighbour hostile, and captures are attacked from the nearest hostile cell). Active while startQuest('territory') runs."
@@ -1502,16 +1496,6 @@
         "getDeathPrompt"
       ],
       "doc": "getDeathPrompt() -> {open, dead, answered, canRespawn} — the You died prompt. answerDeathPrompt('respawn' | 'abandon') -> {ok, answer} | {ok:false, reason} answers it without a click (respawn = the nearest allied cell). deathPick('open' | 'cycle' | 'confirm' | 'back' | 'click', arg?) -> the prompt state with {picking, pickCells, selected} - the respawn pick on the map."
-    },
-    {
-      "names": [
-        "getBountyTarget"
-      ],
-      "doc": "getBountyTarget() -> {tag, lat, lon, name, npcId, exists, dead} | null — the running bounty's target. npcId stays null until the target has ground to stand on."
-    },
-    {
-      "names": [],
-      "doc": "Bounty completion: defeat the target (shoot or punch it). killNPC(getBountyTarget().npcId) is a shortcut."
     },
     {
       "names": [

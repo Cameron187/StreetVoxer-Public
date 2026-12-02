@@ -25,7 +25,6 @@ export const QuestVerb = Object.freeze({
 
 export const Selector = Object.freeze({
   None:            'none',
-  NearestPOI:      'nearestPOI',
   NearestVehicle:  'nearestVehicle',
   AnyEdit:         'anyEdit',
 
@@ -43,13 +42,6 @@ export const Selector = Object.freeze({
 
   SpawnedVehicle:  'spawnedVehicle',
 
-  BountyTarget:    'bountyTarget',
-
-  SkirmishAllyBase: 'skirmishAllyBase',
-  SkirmishFoes:     'skirmishFoes',
-
-  TutorialGuide:   'tutorialGuide',
-
   TaxiFare:        'taxiFare',
 
   TerritoryPoint:  'territoryPoint',
@@ -64,17 +56,17 @@ export const QuestScope = Object.freeze({
   Repeatable: 'repeatable',
 });
 
-export const AUTHORED_QUEST_IDS = Object.freeze(['tutorial', 'mail-run', 'courier-run', 'bounty', 'skirmish', 'taxi', 'territory']);
+export const AUTHORED_QUEST_IDS = Object.freeze(['tutorial', 'mail-run', 'courier-run', 'taxi', 'territory']);
 
-export const PARKABLE_SPEC_IDS = Object.freeze(['humvee', 'motorcycle', 'boat', 'humvee-turret', 'humvee-turret-gl', 'tank',
+export const PARKABLE_SPEC_IDS = Object.freeze(['humvee', 'motorcycle', 'boat', 'humvee-turret', 'humvee-turret-gl',
   'm113', 'm113-turret', 'm113-turret-gl', 'taxi', 'helicopter', 'plane']);
 
 export const QUEST_SPEC_FIELDS = Object.freeze(['id', 'name', 'scope', 'steps', 'reward', 'giverLines', 'giverLineKeys', 'race']);
 export const QUEST_SPEC_STEP_FIELDS = Object.freeze(['verb', 'selector', 'text', 'textKey', 'short', 'area', 'at', 'spawnParked', 'pin',
   'physicalDeliveryOnly', 'npcOnly', 'arrivalMeters', 'applicable', 'grants', 'consumes', 'craft']);
 
-export const INTERNAL_SELECTORS = Object.freeze([Selector.OfferedVendor, Selector.OfferedDropoff, Selector.BountyTarget,
-  Selector.SkirmishAllyBase, Selector.SkirmishFoes, Selector.TaxiFare]);
+export const INTERNAL_SELECTORS = Object.freeze([Selector.OfferedVendor, Selector.OfferedDropoff,
+  Selector.TaxiFare]);
 
 export const AUTHORABLE_SELECTORS = Object.freeze(Object.keys(Selector).map(function(k){ return Selector[k]; })
   .filter(function(s){ return INTERNAL_SELECTORS.indexOf(s) < 0; }));
@@ -121,8 +113,8 @@ export function validateQuestSpec(spec, opts){
     const selector = s.selector || Selector.None;
     if(!selectors.has(selector)) return { ok: false, reason: 'step ' + i + ': unknown selector "' + selector + '"' };
     if(INTERNAL_SELECTORS.indexOf(selector) >= 0){
-      return { ok: false, reason: 'step ' + i + ': selector "' + selector + '" belongs to a generated quest (courier, bounty or '
-                                  + 'skirmish) and reads that quest\'s own state; for an authored step use atGeo, osmArea, '
+      return { ok: false, reason: 'step ' + i + ': selector "' + selector + '" belongs to a generated quest (courier or '
+                                  + 'taxi) and reads that quest\'s own state; for an authored step use atGeo, osmArea, '
                                   + 'spawnedVehicle, questGiver or a nearest* selector' };
     }
 
