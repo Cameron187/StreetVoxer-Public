@@ -1,7 +1,7 @@
 {
   "name": "StreetVoxer agent API",
   "description": "The documented window.debug surface of https://www.streetvoxer.net/. Load the page in a WebGPU browser and call these from page JavaScript; window.debug.api.list() is the live, complete list. Agents with NO browser can still hand a user a game: see scenarioLinks, or call the MCP server (see mcp).",
-  "agentApiVersion": 77,
+  "agentApiVersion": 78,
   "generatedBy": "tools/make-agent-manifest.mjs from src/agentApi.js — do not edit by hand",
   "docs": {
     "llms": "https://www.streetvoxer.net/llms.txt",
@@ -1584,6 +1584,12 @@
         "verifyBuildingDoors"
       ],
       "doc": "verifyBuildingDoors(lat, lon, opts?) -> Promise<{ok, predicted, probed, confirmed, missing, counts, rows}> — check each predicted entrance against the built world. The building must be within about 200 m of the player."
+    },
+    {
+      "names": [
+        "probeTraversal"
+      ],
+      "doc": "probeTraversal({points | ids:[wayId...] | id/tag + lat/lon, profile?:'character'|'vehicle'|<vehicle spec id>, reverse?, startElevMeters?, spacingMeters?, heightMeters?, stepUpMeters?, includeDynamic?, traceEvery?}) -> Promise<{ok, passable, lengthMeters, floorRangeMeters, maxRiseMeters, maxDropMeters, minHeadroomMeters, obstructions:[{kind, alongMeters, lat, lon, floorElevMeters}]}> — check a route for obstructions with physics shape casts, without moving a body. Kinds: blocked, wall, drop, lowCeiling, wet. Pass startElevMeters for a route that starts underground. The route must be within about 200 m of the player."
     },
     {
       "names": [
