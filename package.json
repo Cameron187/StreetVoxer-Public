@@ -12,6 +12,6 @@
     "scenario-link": "node tools/scenario-link.mjs"
   },
   "streetvoxer": {
-    "agentApiVersion": 78
+    "agentApiVersion": 79
   }
 }

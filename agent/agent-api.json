@@ -1,7 +1,7 @@
 {
   "name": "StreetVoxer agent API",
   "description": "The documented window.debug surface of https://www.streetvoxer.net/. Load the page in a WebGPU browser and call these from page JavaScript; window.debug.api.list() is the live, complete list. Agents with NO browser can still hand a user a game: see scenarioLinks, or call the MCP server (see mcp).",
-  "agentApiVersion": 78,
+  "agentApiVersion": 79,
   "generatedBy": "tools/make-agent-manifest.mjs from src/agentApi.js — do not edit by hand",
   "docs": {
     "llms": "https://www.streetvoxer.net/llms.txt",
@@ -1352,6 +1352,42 @@
         "auditInputHints"
       ],
       "doc": "getHintDevice() -> \"keyboard\"|\"gamepad\"|\"touch\"   /   auditInputHints() -> {device, pointerLocked, gaps[{category, control, boundOn, input}]} — the device hints are written for, and controls with no binding on it."
+    },
+    {
+      "names": [
+        "setWaypoint"
+      ],
+      "doc": "setWaypoint(lat, lon) -> {ok, lat, lon} — set the player's one map waypoint (replaces any other). Shown on the map, the minimap and as a beam in the world; kept for this session until cleared."
+    },
+    {
+      "names": [
+        "clearWaypoint"
+      ],
+      "doc": "clearWaypoint() -> {ok, cleared} — remove the waypoint; cleared is false when there was none."
+    },
+    {
+      "names": [
+        "getWaypoint"
+      ],
+      "doc": "getWaypoint() -> {lat, lon, setAtMs, distanceMeters, beam:{drawn, groundMeters, groundZoom, heightMeters, pipelineReady}}|null — the waypoint, with the ground distance from the camera; beam.drawn is false while the full-screen map is open."
+    },
+    {
+      "names": [
+        "setMapViewOpen"
+      ],
+      "doc": "setMapViewOpen(open) -> {open} — open or close the full-screen map (the M key)."
+    },
+    {
+      "names": [
+        "openMapContextMenu"
+      ],
+      "doc": "openMapContextMenu(clientX, clientY) -> {ok, lat, lon} — open the map's right-click menu at a screen point on the open map; lat/lon is the spot it will set. Pick an item by clicking its row in #div_MapContextMenu. closeMapContextMenu() closes it; getMapContextMenu() -> {open, mapOpen}."
+    },
+    {
+      "names": [
+        "toggleWaypointAtMapCentre"
+      ],
+      "doc": "toggleWaypointAtMapCentre() -> {result, waypoint} — the F key on the open map: set the waypoint at the map centre, or clear it if one is set. result: set, cleared or closed."
     },
     {
       "names": [
