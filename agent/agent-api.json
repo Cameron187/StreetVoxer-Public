@@ -1,7 +1,7 @@
 {
   "name": "StreetVoxer agent API",
   "description": "The documented window.debug surface of https://www.streetvoxer.net/. Load the page in a WebGPU browser and call these from page JavaScript; window.debug.api.list() is the live, complete list. Agents with NO browser can still hand a user a game: see scenarioLinks, or call the MCP server (see mcp).",
-  "agentApiVersion": 79,
+  "agentApiVersion": 84,
   "generatedBy": "tools/make-agent-manifest.mjs from src/agentApi.js — do not edit by hand",
   "docs": {
     "llms": "https://www.streetvoxer.net/llms.txt",
@@ -593,7 +593,7 @@
       "names": [
         "getNPCStats"
       ],
-      "doc": "getNPCStats() -> {total, exists, pending, paused, slotsPerNPC, innerBodyContactsRejected, list:[{id,type,npcClass,dead,tag,exists,paused,health,groundState,position,speedH,speedV,sinkMeters,distanceToPlayerMeters}]} — all NPCs. health is a 0..1 fraction and only changes on hostiles."
+      "doc": "getNPCStats() -> {total, exists, pending, paused, slotsPerNPC, innerBodyContactsRejected, staleTransformDrops, list:[{id,type,npcClass,dead,tag,exists,paused,health,groundState,position,speedH,speedV,sinkMeters,distanceToPlayerMeters}]} — all NPCs. health is a 0..1 fraction and only changes on hostiles."
     },
     {
       "names": [
@@ -1252,6 +1252,92 @@
         "stopFlyRoute"
       ],
       "doc": "stopFlyRoute() -> {stopped, at} — stop flyRoute and hand back the camera."
+    },
+    {
+      "names": [
+        "findRecentOsmFeatures"
+      ],
+      "doc": "findRecentOsmFeatures({lat?, lon?, radiusTiles=1, since | sinceDays=90, createdOnly, baselineUrl, tag, minSizeMeters, clusterMeters=150, limit}) -> Promise<{ok, tiles, scanned, matched, since, features[], areas[]}> — OSM features edited (or, createdOnly, created) since a date near a point, or absent from an older archive (baselineUrl); grouped into areas. Each feature and area carries an orbitTarget `target`."
+    },
+    {
+      "names": [
+        "orbitTarget"
+      ],
+      "doc": "orbitTarget(target, opts?) -> Promise<{ok, plan, startPose}> — fly the free camera round a subject, looking at it. target {lat, lon, radiusMeters?, heightMeters?} or {id, lat?, lon?} (an OSM feature). opts {radiusMeters, heightMeters, radiusEndMeters, heightEndMeters, startAzimuthDeg=200, sweepDeg=360, direction ccw|cw, easing, durationSeconds=30, laps | loop, throttle=chunks|none, settle=true, clearanceMeters=3, manual, highlight}. Non-blocking."
+    },
+    {
+      "names": [
+        "planOrbit"
+      ],
+      "doc": "planOrbit(target, opts?) -> Promise<{ok, plan, groundMeters, samples[]}> — the orbit orbitTarget would fly, as poses, without moving the camera."
+    },
+    {
+      "names": [
+        "setOrbitProgress"
+      ],
+      "doc": "setOrbitProgress(t) -> Promise<{ok, matched, t, pose, frames}> — put the orbit at t in [0, 1]; resolves once the camera shows it. With orbitTarget({manual:true}), one call per captured frame."
+    },
+    {
+      "names": [
+        "getOrbitState",
+        "stopOrbit"
+      ],
+      "doc": "getOrbitState() -> {running, kind, phase, t, lap, gate, settledMs, liftedFrames, target, pose, reason}   /   stopOrbit() -> {stopped} — progress, and end the running camera path (orbit, pivot or fly-in); the camera stays where it is."
+    },
+    {
+      "names": [
+        "pivotCamera"
+      ],
+      "doc": "pivotCamera(opts?) -> Promise<{ok, kind, plan, startPose}> — a 360° turn in place. opts {center {lat, lon, elevMeters} (default: the camera now), startBearingDeg, pitchDeg (default: current), sweepDeg=360, direction cw|ccw, pitchEndDeg, durationSeconds=30, manual}. Driven by setOrbitProgress / getOrbitState / stopOrbit."
+    },
+    {
+      "names": [
+        "flyInCamera"
+      ],
+      "doc": "flyInCamera(opts?) -> Promise<{ok, kind, plan, startPose}> — descend from altitude and land exactly on a final frame, looking at its subject the whole way. opts {end {lat, lon, elevMeters, bearingDeg, pitchDeg} (default: the camera now), startHeightMeters=1500, startPitchDeg=-75, swingDeg=0, durationSeconds=15, easing, manual}. Paced by tiles as well as chunks."
+    },
+    {
+      "names": [
+        "scanOsmChanges"
+      ],
+      "doc": "scanOsmChanges({lat?, lon?, radiusTiles=2, oldVintage, newVintage, decode=200, limit=10}) -> Promise<{ok, tiles, changedTiles, hotspots[]}> — where the map changed between two OSM builds, scored by what the game would show (tag-only edits score 0). Each hotspot: summary, buildingsBefore/After, score, frame, flyInEnd (for recordFlyIn), url. Before a cutover give newVintage, after one oldVintage."
+    },
+    {
+      "names": [
+        "recordPivot",
+        "recordFlyIn"
+      ],
+      "doc": "recordPivot(opts?) / recordFlyIn(opts?) -> Promise<{ok, kind, frames, fps, width, height, codec}> — recordOrbit for a pivot or a fly-in: their opts plus recordOrbit's capture opts. Each frame waits for tiles and chunks."
+    },
+    {
+      "names": [
+        "recordOrbit"
+      ],
+      "doc": "recordOrbit(target, opts?) -> Promise<{ok, frames, fps, width, height, codec}> — film an orbit to .webm, one frame per step, waiting for the chunk grid each frame (waitReady=0.98, frameTimeoutMs=15000). opts: orbitTarget's plus fps=30, width=1920, height=1080, codec vp9|vp8, bitrate, credit (string|false), fit cover|contain, renderScale (default: raised until the canvas covers width x height; restored after). Non-blocking; slower than real time while the world builds, exact on playback."
+    },
+    {
+      "names": [
+        "getRecordingState"
+      ],
+      "doc": "getRecordingState() -> {running, done, frame, frames, waitMs, timeouts, elapsedMs, reason, result} — recordOrbit progress."
+    },
+    {
+      "names": [
+        "startRecording",
+        "captureRecordingFrame",
+        "finishRecording",
+        "cancelRecording"
+      ],
+      "doc": "startRecording(opts?) -> Promise<{ok, width, height, fps, codec}>   /   captureRecordingFrame() -> Promise<{ok, frame}>   /   finishRecording() -> Promise<{ok, bytes, frames, durationSeconds, ...}>   /   cancelRecording() — record any camera path yourself: move the camera, await it on screen, capture. Each frame is stamped i / fps."
+    },
+    {
+      "names": [
+        "getRecording",
+        "getRecordingBlob",
+        "saveRecording",
+        "clearRecording"
+      ],
+      "doc": "getRecording() -> {bytes, frames, durationSeconds, width, height, fps, codec} | null   /   getRecordingBlob() -> Blob | null   /   saveRecording(filename?) -> {ok, filename} (a browser download)   /   clearRecording() — the one held .webm."
     },
     {
       "names": [
