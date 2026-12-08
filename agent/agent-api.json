@@ -1,7 +1,7 @@
 {
   "name": "StreetVoxer agent API",
   "description": "The documented window.debug surface of https://www.streetvoxer.net/. Load the page in a WebGPU browser and call these from page JavaScript; window.debug.api.list() is the live, complete list. Agents with NO browser can still hand a user a game: see scenarioLinks, or call the MCP server (see mcp).",
-  "agentApiVersion": 84,
+  "agentApiVersion": 87,
   "generatedBy": "tools/make-agent-manifest.mjs from src/agentApi.js — do not edit by hand",
   "docs": {
     "llms": "https://www.streetvoxer.net/llms.txt",
@@ -114,6 +114,18 @@
         "preloadRegion"
       ],
       "doc": "preloadRegion({lat?, lon?, radiusMeters?=500} | {south, west, north, east}, {settleTimeoutMs?, maxTargets?, frameBudgetMs?=40, renderEveryN?=4}?) -> {ok, box, code?} — generate and save every chunk of a region wider than the loaded area, so later visits load from cache. Takes the camera and locks player input until done; camera moves are refused meanwhile. Runs worldgen-first (larger frame budget, frame drawn every renderEveryN), restored after. Holds a screen wake lock while running. Refused while spawning (code spawning) or piloting an aircraft (code aircraft). Poll getPreloadState() -> {active, stop, stops, targets, written, fromCache, noSurface, pending, wakeLock, result:{ok, summary, verify}}; cancelPreload() stops early."
+    },
+    {
+      "names": [
+        "bakeRegionPack"
+      ],
+      "doc": "bakeRegionPack({lat, lon, radiusMeters?=500, name?, coarseTiles?=true, marginTiles?=1}) -> Promise<{ok, filename, bytes, records, chunks, tiles, missing}> — write a preloaded region's cached chunks and tiles as one .svpack file (gzipped records + a directory, docs/plan-region-pack.md). Bake from a clean profile: ?clear-indexeddb, preloadRegion, then this. getRegionPackBakeState() -> {phase, done, total, held}; saveRegionPack(filename?) -> {ok, filename, bytes} (a browser download); getRegionPackBlob(); clearRegionPack()."
+    },
+    {
+      "names": [
+        "importRegionPack"
+      ],
+      "doc": "importRegionPack({lat, lon, file?, radiusMeters?=300}) -> Promise<{status, reason?, file, wanted, alreadyHeld, toFetch, fetchedBytes, written, presentAtWrite, refused}> — fetch the records near a point from a hosted region pack into IndexedDB, so the chunks there load from cache. Refused unless the pack's dbVersion and data sources match this build; never overwrites a chunk this device already holds. ?regionpack=1 runs it at load for the spawn. getRegionPackState() -> the same object."
     },
     {
       "names": [
@@ -485,6 +497,12 @@
         "getBufferPoolStats"
       ],
       "doc": "getBufferPoolStats() -> {perBuffer:[...], osmRegion:{...}, worstFrac, smallestLargestGapMB, largestPlaceableMB} — GPU buffer usage."
+    },
+    {
+      "names": [
+        "scanFloatingIslands"
+      ],
+      "doc": "scanFloatingIslands({seed?:'structure'|'foliage'|'all', lat?, lon?, radiusMeters?=120, maxCells?, maxRegions?=20, members?}) -> Promise<{ok, scannedSeeds, regions, regionCellsTotal, byFeature, floating[]}> — find voxels of features that float free of terrain and of their building (read-only); centre defaults to the camera."
     },
     {
       "names": [
