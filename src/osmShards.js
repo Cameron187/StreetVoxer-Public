@@ -1,7 +1,7 @@
 // StreetVoxer (https://www.streetvoxer.net/). MIT License, see LICENSE.
 import { OSM_ARCHIVE_BASE } from './deployConfig.js';
 
-export const OSM_SHARDS = Object.freeze([
+const OSM_SHARDS_REGISTRY = [
   {
     id: 'north-america',
     label: 'North America',
@@ -291,7 +291,26 @@ export const OSM_SHARDS = Object.freeze([
      118.1036,24.36172, 118.1978,24.34453, 117.935,23.34136],
     ],
   },
-]);
+];
+
+export const OSM_ARCHIVE_OVERRIDE = (function(){
+  try {
+    if(typeof location === 'undefined') return null;
+    const v = new URLSearchParams(location.search).get('osmarchive');
+    if(!v) return null;
+    const m = /^(?:([a-z-]{2,40}):)?([a-z0-9][a-z0-9._-]{0,120}\.pmtiles)$/.exec(v);
+    if(!m) return { invalid: v.slice(0, 140) };
+    const shardId = m[1] || OSM_SHARDS_REGISTRY[0].id;
+    if(!OSM_SHARDS_REGISTRY.some(function(sh){ return sh.id === shardId; })) return { invalid: v.slice(0, 140) };
+    return { shardId: shardId, file: m[2] };
+  } catch(e){ return null; }
+})();
+
+export const OSM_SHARDS = Object.freeze(OSM_SHARDS_REGISTRY.map(function(sh){
+  const o = OSM_ARCHIVE_OVERRIDE;
+  if(!o || o.invalid || o.shardId !== sh.id) return sh;
+  return Object.assign({}, sh, { url: OSM_ARCHIVE_BASE + o.file, vintage: sh.vintage + ' (override ' + o.file + ')' });
+}));
 
 const SHARD_BBOX = OSM_SHARDS.map(function(s){
   let w = Infinity, so = Infinity, e = -Infinity, n = -Infinity;

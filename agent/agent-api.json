@@ -1,7 +1,7 @@
 {
   "name": "StreetVoxer agent API",
   "description": "The documented window.debug surface of https://www.streetvoxer.net/. Load the page in a WebGPU browser and call these from page JavaScript; window.debug.api.list() is the live, complete list. Agents with NO browser can still hand a user a game: see scenarioLinks, or call the MCP server (see mcp).",
-  "agentApiVersion": 87,
+  "agentApiVersion": 92,
   "generatedBy": "tools/make-agent-manifest.mjs from src/agentApi.js — do not edit by hand",
   "docs": {
     "llms": "https://www.streetvoxer.net/llms.txt",
@@ -77,7 +77,13 @@
       "names": [
         "spawnAt"
       ],
-      "doc": "spawnAt({lat, lon, ctrl?, elevMeters?|elev?, pitchDeg?|pitch?, bearingDeg?|bear?}, timeoutMs?) -> Promise<settled> — spawn anywhere without a reload; ctrl 0 free camera, 1 character, 2 vehicle. Pass a bearing for repeatable runs; omitting it keeps the approach heading."
+      "doc": "spawnAt({lat, lon, ctrl?, elevMeters?|elev?, pitchDeg?|pitch?, bearingDeg?|bear?, groundLevel?, castFromElevMeters?}, timeoutMs?) -> Promise<settled> — spawn anywhere without a reload; ctrl 0 free camera, 1 character, 2 vehicle. Pass a bearing for repeatable runs; omitting it keeps the approach heading. castFromElevMeters starts the ground cast at that elevation (a storey); below the terrain it is used only if it is open air under a roof (spawnCastCavity in the result)."
+    },
+    {
+      "names": [
+        "spawnInTunnel"
+      ],
+      "doc": "spawnInTunnel({osmId, at?, ctrl?, reverse?, heightMeters?}, timeoutMs?) -> Promise<settled + {tunnel, spawnCastCavity}> — spawn inside a LOADED tunnel bore by its OSM way id: at fraction at (0.5) of the bore, facing along the way, ctrl 2 (vehicle) by default. Spawn near the tunnel first."
     },
     {
       "names": [
@@ -1750,6 +1756,30 @@
         "getPlayerHealth"
       ],
       "doc": "setPlayerHealth(fraction) / getPlayerHealth() -> {health} — player health, 0..1."
+    },
+    {
+      "names": [
+        "detonateAt"
+      ],
+      "doc": "detonateAt({lat, lon, elevMeters}, {removal?:'octant'|'l1'|'none', effects?, damage?}) -> Promise<{ok, crater, enclosure, targets:[{kind, id, distanceMeters, cover, damage, applied}], effects}> — a blast at a point: crater, fireball or water splash, explosion sound and blast damage."
+    },
+    {
+      "names": [
+        "getBlastStats"
+      ],
+      "doc": "getBlastStats() -> {detonations, bySource, last, octant} — blast and octant-crater counters."
+    },
+    {
+      "names": [
+        "throwGrenade"
+      ],
+      "doc": "throwGrenade({charge?, cookSeconds?, key?}) -> Promise<{ok, heldMs, stats}> — throw a hand grenade through the real hold-and-release input; the fuse starts at the press."
+    },
+    {
+      "names": [
+        "getGrenadeStats"
+      ],
+      "doc": "getGrenadeStats() -> {live:[{slot, msLeft, position}], inHand, armed/thrown/detonated/heldDetonations/cancelDrops counts} — live grenades and fuse counters."
     },
     {
       "names": [
