@@ -1,7 +1,7 @@
 {
   "name": "StreetVoxer agent API",
   "description": "The documented window.debug surface of https://www.streetvoxer.net/. Load the page in a WebGPU browser and call these from page JavaScript; window.debug.api.list() is the live, complete list. Agents with NO browser can still hand a user a game: see scenarioLinks, or call the MCP server (see mcp).",
-  "agentApiVersion": 92,
+  "agentApiVersion": 96,
   "generatedBy": "tools/make-agent-manifest.mjs from src/agentApi.js — do not edit by hand",
   "docs": {
     "llms": "https://www.streetvoxer.net/llms.txt",
@@ -131,7 +131,7 @@
       "names": [
         "importRegionPack"
       ],
-      "doc": "importRegionPack({lat, lon, file?, radiusMeters?=300}) -> Promise<{status, reason?, file, wanted, alreadyHeld, toFetch, fetchedBytes, written, presentAtWrite, refused}> — fetch the records near a point from a hosted region pack into IndexedDB, so the chunks there load from cache. Refused unless the pack's dbVersion and data sources match this build; never overwrites a chunk this device already holds. ?regionpack=1 runs it at load for the spawn. getRegionPackState() -> the same object."
+      "doc": "importRegionPack({lat, lon, file?, radiusMeters?=300, follow?}) -> Promise<{status, reason?, file, wanted, alreadyHeld, toFetch, fetchedBytes, written, presentAtWrite, refused}> — fetch the records near a point from a hosted region pack into IndexedDB, so the chunks there load from cache. Refused unless the pack's dbVersion and data sources match this build; never overwrites a chunk this device already holds. ?regionpack=1 runs it at load for the spawn. follow: true keeps importing around the player as they move. getRegionPackState() -> the same object, plus follow {status, updates, fetchedBytes, written, refused, lastMs}."
     },
     {
       "names": [
@@ -992,7 +992,7 @@
       "names": [
         "getHoveredFeature"
       ],
-      "doc": "getHoveredFeature() -> {osmRef, osmId, osmType, name, tags, wayTypeName, tileKey, buildingIndex, material, distanceMeters, pointRelative, interactable, questObjective, newDiscoveries, label} | null — the feature under the reticle that E would act on. Check interactable. Character mode, within about 10 m."
+      "doc": "getHoveredFeature() -> {osmRef, osmId, osmType, name, tags, wayTypeName, tileKey, buildingIndex, material, distanceMeters, pointRelative, interactable, questObjective, newDiscoveries, drinkable, label} | null — the feature under the reticle that E would act on. Check interactable. drinkable: a drinking fountain E would fill hydration at. Character mode, within about 10 m."
     },
     {
       "names": [
@@ -1010,13 +1010,13 @@
       "names": [
         "getSurfaceGrip"
       ],
-      "doc": "getSurfaceGrip() -> {table, live[], surfaces[]} — tyre grip per surface, and the surface under each wheel."
+      "doc": "getSurfaceGrip() -> {table, rolling, live[], surfaces[]} — tyre grip and rolling drag per surface, and the surface under each wheel."
     },
     {
       "names": [
         "setSurfaceGrip"
       ],
-      "doc": "setSurfaceGrip(name, mu) -> {ok, table} — set the tyre grip for one surface."
+      "doc": "setSurfaceGrip(name, mu, rolling?) -> {ok, table} — set the tyre grip, and optionally the rolling drag, for one surface."
     },
     {
       "names": [
@@ -1209,7 +1209,7 @@
         "getCraftHealth",
         "damageCraft"
       ],
-      "doc": "getCraftHealth() -> {exists, specId, healthBars, maxBars, fraction, disabled, lastDamage} — the live craft's health in person-bars (a gun hit removes its damagePerHitFraction); disabled = empty, the engine is cut; damage while disabled fills overkillBars and at overkillLimitBars (25% of max) the craft WRECKS. setCraftHealth(fraction) / damageCraft(bars, source) — test setup."
+      "doc": "getCraftHealth() -> {exists, specId, healthBars, maxBars, fraction, disabled, lastDamage, collisions, rotorStrikes} — the live craft's health in person-bars (a gun hit removes its damagePerHitFraction); disabled = empty, the engine is cut; damage while disabled fills overkillBars and at overkillLimitBars (25% of max) the craft WRECKS. setCraftHealth(fraction) / damageCraft(bars, source) — test setup."
     },
     {
       "names": [
@@ -1579,9 +1579,15 @@
     },
     {
       "names": [
+        "getMailOffer"
+      ],
+      "doc": "getMailOffer() -> {questId, giverTag, name, distanceMeters, rewardCents} | null — the next round, offered after a mail run; distanceMeters is to its post box, or to the postal worker where there is none. Take it with startQuest(questId, giverTag, {away:true})."
+    },
+    {
+      "names": [
         "startQuest"
       ],
-      "doc": "startQuest(id, giverTag?) -> instanceId | false — start a quest. giverTag (the giver's anchor id) is required for a perGiver quest."
+      "doc": "startQuest(id, giverTag?, {away?}) -> instanceId | false — start a quest. giverTag (the giver's anchor id) is required for a perGiver or perGiverRepeatable quest. away:true = taken from the quest panel, not face to face."
     },
     {
       "names": [

@@ -1,6 +1,9 @@
 // StreetVoxer (https://www.streetvoxer.net/). MIT License, see LICENSE.
 "use strict";
 
+
+
+
 export const QuestVerb = Object.freeze({
   Move:     'moved',
   Look:     'looked',
@@ -23,6 +26,7 @@ export const QuestVerb = Object.freeze({
   Capture:  'captured',
 });
 
+
 export const Selector = Object.freeze({
   None:            'none',
   NearestVehicle:  'nearestVehicle',
@@ -33,6 +37,8 @@ export const Selector = Object.freeze({
   OfferedVendor:   'offeredVendor',
 
   OfferedDropoff:  'offeredDropoff',
+
+  PostalWorker:    'postalWorker',
 
   QuestGiver:      'questGiver',
 
@@ -47,6 +53,7 @@ export const Selector = Object.freeze({
   TerritoryPoint:  'territoryPoint',
 });
 
+
 export const QuestScope = Object.freeze({
 
   Once:     'once',
@@ -54,22 +61,28 @@ export const QuestScope = Object.freeze({
   PerGiver: 'perGiver',
 
   Repeatable: 'repeatable',
+
+  PerGiverRepeatable: 'perGiverRepeatable',
 });
 
-export const AUTHORED_QUEST_IDS = Object.freeze(['tutorial', 'mail-run', 'courier-run', 'taxi', 'territory']);
+
+export const AUTHORED_QUEST_IDS = Object.freeze(['tutorial', 'mail-run', 'mail-counter-run', 'courier-run', 'taxi', 'territory']);
+
 
 export const PARKABLE_SPEC_IDS = Object.freeze(['humvee', 'motorcycle', 'boat', 'humvee-turret', 'humvee-turret-gl',
   'm113', 'm113-turret', 'm113-turret-gl', 'taxi', 'helicopter', 'plane']);
+
 
 export const QUEST_SPEC_FIELDS = Object.freeze(['id', 'name', 'scope', 'steps', 'reward', 'giverLines', 'giverLineKeys', 'race']);
 export const QUEST_SPEC_STEP_FIELDS = Object.freeze(['verb', 'selector', 'text', 'textKey', 'short', 'area', 'at', 'spawnParked', 'pin',
   'physicalDeliveryOnly', 'npcOnly', 'arrivalMeters', 'applicable', 'grants', 'consumes', 'craft']);
 
 export const INTERNAL_SELECTORS = Object.freeze([Selector.OfferedVendor, Selector.OfferedDropoff,
-  Selector.TaxiFare]);
+  Selector.TaxiFare, Selector.PostalWorker]);
 
 export const AUTHORABLE_SELECTORS = Object.freeze(Object.keys(Selector).map(function(k){ return Selector[k]; })
   .filter(function(s){ return INTERNAL_SELECTORS.indexOf(s) < 0; }));
+
 
 function unknownKeys(obj, known){
   for(const k of Object.keys(obj)){
@@ -77,6 +90,7 @@ function unknownKeys(obj, known){
   }
   return null;
 }
+
 
 export function validateQuestSpec(spec, opts){
   if(!spec || typeof spec !== 'object') return { ok: false, reason: 'no spec' };
